@@ -1,0 +1,333 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --dark:#080810;--dark2:#0D0D1A;--dark3:#13131F;
+  --border:rgba(255,255,255,0.07);
+  --text:#E8E8F0;--muted:rgba(232,232,240,0.5);--dim:rgba(232,232,240,0.22);
+  --cyan:#00E5FF;--blue:#1A1AFF;--amber:#FFB800;--green:#00FF87;--coral:#FF4D4D;
+  --fh:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+}
+body{background:var(--dark);color:var(--text);font-family:var(--fb);font-size:14px}
+.wrap{max-width:880px;margin:0 auto;padding:40px 28px}
+
+.cat-label{
+  font-family:var(--fh);font-size:10px;font-weight:700;letter-spacing:1.8px;
+  text-transform:uppercase;color:var(--dim);
+  display:flex;align-items:center;gap:10px;margin:32px 0 12px;
+}
+.cat-label::after{content:'';flex:1;height:0.5px;background:var(--border)}
+.cat-label:first-child{margin-top:0}
+
+.card{
+  border:0.5px solid var(--border);border-radius:10px;
+  overflow:hidden;margin-bottom:8px;
+  display:grid;grid-template-columns:180px 1fr;
+  cursor:pointer;transition:border-color .2s;
+}
+.card:hover{border-color:rgba(255,255,255,0.14)}
+.card.s{border-color:rgba(0,229,255,0.35)}
+.card.s:hover{border-color:var(--cyan)}
+.card.a{border-color:rgba(255,184,0,0.25)}
+.card.a:hover{border-color:var(--amber)}
+
+.card-left{
+  background:var(--dark2);padding:20px 16px;
+  border-right:0.5px solid var(--border);
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.cl-sector{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--dim);font-family:var(--fh);margin-bottom:6px}
+.cl-name{font-family:var(--fh);font-size:15px;font-weight:800;letter-spacing:-.3px;color:#fff;line-height:1.15;margin-bottom:3px}
+.card.s .cl-name{color:var(--cyan)}
+.card.a .cl-name{color:var(--amber)}
+.cl-sub{font-size:11px;color:var(--muted);line-height:1.4}
+.score-wrap{margin-top:14px}
+.score-bar-bg{height:3px;background:var(--border);border-radius:2px;margin-bottom:4px}
+.score-bar{height:3px;border-radius:2px}
+.card.s .score-bar{background:var(--cyan)}
+.card.a .score-bar{background:var(--amber)}
+.card:not(.s):not(.a) .score-bar{background:rgba(255,255,255,0.25)}
+.score-num{font-family:var(--fh);font-size:11px;font-weight:700;color:var(--dim)}
+
+.card-right{padding:18px 20px;background:var(--dark)}
+.cr-pitch{font-size:13px;color:rgba(232,232,240,0.75);line-height:1.65;margin-bottom:10px}
+.cr-pitch strong{color:#fff;font-weight:500}
+.cr-link{
+  font-size:11px;font-style:italic;color:var(--muted);
+  border-left:1.5px solid rgba(255,255,255,0.12);padding-left:10px;
+  line-height:1.5;margin-bottom:10px;border-radius:0;
+}
+.card.s .cr-link{border-left-color:rgba(0,229,255,0.3);color:rgba(0,229,255,0.65)}
+.card.a .cr-link{border-left-color:rgba(255,184,0,0.3);color:rgba(255,184,0,0.65)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:2px 7px;border-radius:3px;font-family:var(--fh)}
+.tag-y{background:rgba(0,255,135,0.07);color:rgba(0,255,135,0.6);border:0.5px solid rgba(0,255,135,0.15)}
+.tag-n{background:rgba(255,255,255,0.03);color:var(--dim);border:0.5px solid var(--border);text-decoration:line-through}
+
+.winner-box{
+  margin-top:32px;border-radius:10px;
+  border:0.5px solid rgba(0,229,255,0.3);
+  background:rgba(0,229,255,0.04);
+  padding:24px 24px;
+}
+.winner-title{font-family:var(--fh);font-size:13px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--cyan);margin-bottom:12px}
+.winner-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.winner-item{background:var(--dark2);border-radius:6px;padding:12px 14px;border:0.5px solid var(--border)}
+.wi-role{font-size:10px;color:var(--dim);letter-spacing:.5px;text-transform:uppercase;font-family:var(--fh);margin-bottom:5px}
+.wi-val{font-family:var(--fh);font-size:13px;font-weight:800;color:#fff;line-height:1.2}
+.wi-val em{color:var(--cyan);font-style:normal}
+</style>
+
+<div class="wrap">
+
+<div class="cat-label">Motorsport & simulation</div>
+
+<div class="card s" onclick="sendPrompt('Développe le Pit Wall F1 comme métaphore centrale de ROBIN — éléments visuels, copy, cas usage')">
+  <div class="card-left">
+    <div>
+      <div class="cl-sector">F1 — Pit wall</div>
+      <div class="cl-name">F1 Race Engineer</div>
+      <div class="cl-sub">Pit wall · oreillette · 300+ capteurs</div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-bar-bg"><div class="score-bar" style="width:95%"></div></div>
+      <div class="score-num">9.5 / 10</div>
+    </div>
+  </div>
+  <div class="card-right">
+    <p class="cr-pitch">Déjà posé. La référence. Le race engineer voit <strong>tout le système en temps réel</strong>, arbitre sous SLA de 2 secondes, replanifie la stratégie en live sur aléas.</p>
+    <div class="cr-link">"We're going to box this lap" — décision irrévocable prise en 1 seconde sur données.</div>
+    <div class="tags">
+      <span class="tag tag-y">Temps réel</span><span class="tag tag-y">Replanification</span>
+      <span class="tag tag-y">Universel</span><span class="tag tag-y">Glamour tech</span>
+    </div>
+  </div>
+</div>
+
+<div class="card" onclick="sendPrompt('Argumente le SimRacing pro (iRacing, Le Mans Virtual) comme image moderne pour Zozio')">
+  <div class="card-left">
+    <div>
+      <div class="cl-sector">Simulation</div>
+      <div class="cl-name">Le Mans Virtual</div>
+      <div class="cl-sub">SimRacing pro · cockpit immersif</div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-bar-bg"><div class="score-bar" style="width:52%"></div></div>
+      <div class="score-num">5 / 10</div>
+    </div>
+  </div>
+  <div class="card-right">
+    <p class="cr-pitch">Cockpit entouré d'écrans, HUD numérique, <strong>données identiques au vrai Le Mans</strong>. Mais image "jeu vidéo" encore présente — risque de décrédibiliser dans l'industriel B2B.</p>
+    <div class="cr-link">Intéressant pour le contenu jeune public / LinkedIn. Pas pour le pitch client MRO.</div>
+    <div class="tags">
+      <span class="tag tag-y">HUD iconique</span><span class="tag tag-y">Immersif</span>
+      <span class="tag tag-n">Sérieux B2B</span><span class="tag tag-n">MRO</span>
+    </div>
+  </div>
+</div>
+
+<div class="cat-label">Spatial & exploration</div>
+
+<div class="card s" onclick="sendPrompt('Développe l\'analogie SpaceX Dragon capsule HUD pour Zozio ROBIN — visuels, copy, différenciation')">
+  <div class="card-left">
+    <div>
+      <div class="cl-sector">Spatial new-gen</div>
+      <div class="cl-name">SpaceX Dragon Touchscreen</div>
+      <div class="cl-sub">Cockpit full-tactile · ISS docking</div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-bar-bg"><div class="score-bar" style="width:88%"></div></div>
+      <div class="score-num">8.5 / 10</div>
+    </div>
+  </div>
+  <div class="card-right">
+    <p class="cr-pitch">En 2020, SpaceX a <strong>remplacé 600 interrupteurs physiques par 3 écrans tactiles</strong>. Les astronautes ont appris à piloter une fusée comme une app. Simplification radicale d'une interface critique — narrative directe avec ROBIN vs ERP legacy.</p>
+    <div class="cr-link">Remplacer la complexité héritée par une interface pensée pour l'utilisateur expert — pas pour l'ingénieur qui l'a conçue.</div>
+    <div class="tags">
+      <span class="tag tag-y">Simplification radicale</span><span class="tag tag-y">Software-first</span>
+      <span class="tag tag-y">Disruption legacy</span><span class="tag tag-y">Iconique mondialement</span>
+    </div>
+  </div>
+</div>
+
+<div class="card a" onclick="sendPrompt('Développe l\'analogie ISS Mission Control (NASA/ESA) pour Zozio — forces narratives')">
+  <div class="card-left">
+    <div>
+      <div class="cl-sector">Spatial institutionnel</div>
+      <div class="cl-name">ISS Mission Control</div>
+      <div class="cl-sub">Multi-systèmes · équipes distribuées</div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-bar-bg"><div class="score-bar" style="width:72%"></div></div>
+      <div class="score-num">7 / 10</div>
+    </div>
+  </div>
+  <div class="card-right">
+    <p class="cr-pitch">Mur d'écrans, <strong>équipes spécialisées par système</strong> (propulsion, vie, orbite), un Flight Director qui arbitre. Exactement l'architecture de ROBIN : IoT + WIP + Scheduling coordonnés par l'ordonnanceur.</p>
+    <div class="cr-link">Le Flight Director ne pilote pas la station — il pilote les décisions sur la station. Distinction clé.</div>
+    <div class="tags">
+      <span class="tag tag-y">Multi-systèmes</span><span class="tag tag-y">Coordination</span>
+      <span class="tag tag-n">Moderne</span><span class="tag tag-n">Accessible</span>
+    </div>
+  </div>
+</div>
+
+<div class="cat-label">Défense & surveillance — le mur d'écrans</div>
+
+<div class="card s" onclick="sendPrompt('Développe l\'analogie AWACS / centre opérations tactiques pour Zozio ROBIN — pitch, visuels, copy')">
+  <div class="card-left">
+    <div>
+      <div class="cl-sector">Défense aérienne</div>
+      <div class="cl-name">AWACS Ops Room</div>
+      <div class="cl-sub">E-3 Sentry · fusion données multi-sources</div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-bar-bg"><div class="score-bar" style="width:85%"></div></div>
+      <div class="score-num">8.5 / 10</div>
+    </div>
+  </div>
+  <div class="card-right">
+    <p class="cr-pitch">L'AWACS collecte des signaux de <strong>dizaines de sources simultanées, fusionne, priorise et distribue l'information</strong> aux décideurs en temps réel. C'est exactement ce que fait ROBIN avec les flux IoT, WIP et contraintes planning.</p>
+    <div class="cr-link">Voir loin, voir tout, décider avant que l'aléa devienne une crise. Définition du dynamic scheduling.</div>
+    <div class="tags">
+      <span class="tag tag-y">Fusion multi-sources</span><span class="tag tag-y">Anticipation</span>
+      <span class="tag tag-y">Cohérent aéro</span><span class="tag tag-n">Grand public</span>
+    </div>
+  </div>
+</div>
+
+<div class="card" onclick="sendPrompt('Argumente le Centre Opérationnel de Crise (COC militaire / NATO) comme image Zozio')">
+  <div class="card-left">
+    <div>
+      <div class="cl-sector">Défense — C2</div>
+      <div class="cl-name">NATO Ops Centre</div>
+      <div class="cl-sub">Command & Control · situation room</div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-bar-bg"><div class="score-bar" style="width:62%"></div></div>
+      <div class="score-num">6 / 10</div>
+    </div>
+  </div>
+  <div class="card-right">
+    <p class="cr-pitch">Mur d'écrans, cartes temps réel, décideurs debout. <strong>Visuellement très fort</strong> — mais connotation guerre/crise qui peut inquiéter des acheteurs industriels civils hors défense.</p>
+    <div class="cr-link">À utiliser uniquement si vous ciblez des comptes défense/DGA. Contre-productif en cosmétique ou medtech.</div>
+    <div class="tags">
+      <span class="tag tag-y">Visuellement fort</span><span class="tag tag-y">Situation room</span>
+      <span class="tag tag-n">Civil</span><span class="tag tag-n">Universel</span>
+    </div>
+  </div>
+</div>
+
+<div class="cat-label">Maritime & énergie — contrôle de systèmes complexes</div>
+
+<div class="card a" onclick="sendPrompt('Développe l\'analogie passerelle de commandement sous-marin nucléaire pour Zozio ROBIN')">
+  <div class="card-left">
+    <div>
+      <div class="cl-sector">Naval — sous-marin</div>
+      <div class="cl-name">Passerelle sous-marin nucléaire</div>
+      <div class="cl-sub">Le Triomphant · systèmes critiques</div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-bar-bg"><div class="score-bar" style="width:72%"></div></div>
+      <div class="score-num">7 / 10</div>
+    </div>
+  </div>
+  <div class="card-right">
+    <p class="cr-pitch"><strong>Zéro droit à l'erreur, zéro visibilité extérieure</strong>, décision sur données internes uniquement. Métaphore forte pour le MRO : l'ordonnanceur navigue à l'aveugle sans ROBIN, avec des instruments précis avec.</p>
+    <div class="cr-link">"Naviguer en aveugle ou avec tous ses instruments" — reformulation directe du problème client.</div>
+    <div class="tags">
+      <span class="tag tag-y">Zéro droit à l'erreur</span><span class="tag tag-y">Instruments critiques</span>
+      <span class="tag tag-y">Français</span><span class="tag tag-n">Accessible visuellement</span>
+    </div>
+  </div>
+</div>
+
+<div class="card a" onclick="sendPrompt('Développe l\'analogie salle de contrôle centrale nucléaire (EDF) pour Zozio ROBIN')">
+  <div class="card-left">
+    <div>
+      <div class="cl-sector">Énergie critique</div>
+      <div class="cl-name">Salle de conduite EDF</div>
+      <div class="cl-sub">Centrale nucléaire · 1000+ paramètres</div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-bar-bg"><div class="score-bar" style="width:68%"></div></div>
+      <div class="score-num">6.5 / 10</div>
+    </div>
+  </div>
+  <div class="card-right">
+    <p class="cr-pitch">Des opérateurs face à <strong>des milliers de paramètres en temps réel, tous interdépendants</strong>. L'interface doit être irréprochable — une mauvaise lecture coûte cher. Cohérence forte avec la promesse UX de ROBIN.</p>
+    <div class="cr-link">Mais visuellement associé aux années 80 (boutons, cadrans). Difficile à rendre aspirationnel.</div>
+    <div class="tags">
+      <span class="tag tag-y">Paramètres critiques</span><span class="tag tag-y">Interdépendances</span>
+      <span class="tag tag-n">Moderne</span><span class="tag tag-n">Aspirationnel</span>
+    </div>
+  </div>
+</div>
+
+<div class="cat-label">Pop culture & fiction — références visuelles mondiales</div>
+
+<div class="card s" onclick="sendPrompt('Comment utiliser l\'esthétique Iron Man HUD (JARVIS) dans le brand design Zozio sans tomber dans le cliché ?')">
+  <div class="card-left">
+    <div>
+      <div class="cl-sector">Marvel / Fiction</div>
+      <div class="cl-name">Iron Man HUD / JARVIS</div>
+      <div class="cl-sub">Casque AR · données embarquées</div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-bar-bg"><div class="score-bar" style="width:82%"></div></div>
+      <div class="score-num">8 / 10</div>
+    </div>
+  </div>
+  <div class="card-right">
+    <p class="cr-pitch"><strong>L'image HUD la plus connue au monde.</strong> Données superposées sur le réel, IA embarquée qui parle à l'expert, décision augmentée. C'est exactement le positionnement "augmented scheduler" de ROBIN. Référence culturelle universelle — 12 ans de films Marvel.</p>
+    <div class="cr-link">Pas pour le pitch client — pour le contenu, les visuels de marque, les présentations internes et les événements.</div>
+    <div class="tags">
+      <span class="tag tag-y">HUD iconique mondial</span><span class="tag tag-y">IA embarquée</span>
+      <span class="tag tag-y">Augmentation expert</span><span class="tag tag-n">Sérieux B2B direct</span>
+    </div>
+  </div>
+</div>
+
+<div class="card" onclick="sendPrompt('Comment utiliser l\'esthétique Minority Report (interface gestuelle prédictive) pour Zozio ?')">
+  <div class="card-left">
+    <div>
+      <div class="cl-sector">Cinéma — Spielberg</div>
+      <div class="cl-name">Minority Report Interface</div>
+      <div class="cl-sub">Prédictif · gestuel · données spatiales</div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-bar-bg"><div class="score-bar" style="width:65%"></div></div>
+      <div class="score-num">6.5 / 10</div>
+    </div>
+  </div>
+  <div class="card-right">
+    <p class="cr-pitch">L'interface prédictive de 2002 est devenue <strong>la référence visuelle des UX designers</strong> pour les 20 ans suivants. Manipulation de données dans l'espace, anticipation, fluidité. Surtout utile comme inspiration design.</p>
+    <div class="cr-link">Référence forte pour justifier l'esthétique HUD du site — moins pour le pitch client MRO.</div>
+    <div class="tags">
+      <span class="tag tag-y">Prédictif</span><span class="tag tag-y">Design référence</span>
+      <span class="tag tag-n">Réaliste / crédible</span><span class="tag tag-n">B2B direct</span>
+    </div>
+  </div>
+</div>
+
+<!-- SYNTHÈSE -->
+<div class="winner-box">
+  <div class="winner-title">Système de références recommandé pour Zozio</div>
+  <div class="winner-grid">
+    <div class="winner-item">
+      <div class="wi-role">Image institutionnelle</div>
+      <div class="wi-val">Rafale<br><em>+ AWACS</em></div>
+    </div>
+    <div class="winner-item">
+      <div class="wi-role">Métaphore pédagogique</div>
+      <div class="wi-val">F1 Pit Wall<br><em>+ Dragon touchscreen</em></div>
+    </div>
+    <div class="winner-item">
+      <div class="wi-role">Esthétique visuelle</div>
+      <div class="wi-val">Iron Man HUD<br><em>+ Minority Report</em></div>
+    </div>
+  </div>
+</div>
+
+</div>

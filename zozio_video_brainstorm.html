@@ -1,0 +1,560 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.wrap { padding: 1rem 0 2rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+.nav { display: flex; gap: 4px; margin-bottom: 1.5rem; border-bottom: 0.5px solid var(--color-border-tertiary); flex-wrap: wrap; }
+.nav-btn { padding: 6px 12px; font-size: 12px; color: var(--color-text-secondary); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -0.5px; background: none; border-top: none; border-left: none; border-right: none; transition: all .15s; white-space: nowrap; }
+.nav-btn.active { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); font-weight: 500; }
+.nav-btn:hover:not(.active) { color: var(--color-text-primary); }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.video-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.video-pill { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 12px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+.video-title { font-size: 16px; font-weight: 500; color: var(--color-text-primary); line-height: 1.3; }
+.video-hook { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; font-style: italic; line-height: 1.5; }
+
+.meta-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.meta-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 8px 10px; }
+.meta-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--color-text-tertiary); margin-bottom: 3px; }
+.meta-val { font-size: 12px; color: var(--color-text-primary); font-weight: 500; }
+
+.concept-list { margin-bottom: 16px; }
+.concept { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 8px; overflow: hidden; cursor: pointer; transition: background .12s; }
+.concept:hover { background: var(--color-background-secondary); }
+.concept.open { background: var(--color-background-secondary); }
+.concept-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.concept-num { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+.concept-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+.concept-tag { font-size: 10px; padding: 2px 7px; border-radius: 8px; font-weight: 500; flex-shrink: 0; }
+.concept-body { display: none; padding: 0 14px 14px 46px; }
+.concept.open .concept-body { display: block; }
+
+.step-list { list-style: none; margin-bottom: 10px; }
+.step-list li { font-size: 12px; color: var(--color-text-secondary); padding: 4px 0; border-bottom: 0.5px solid var(--color-border-tertiary); line-height: 1.5; display: flex; gap: 8px; }
+.step-list li:last-child { border-bottom: none; }
+.step-num { font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); min-width: 18px; padding-top: 2px; flex-shrink: 0; }
+.step-txt strong { color: var(--color-text-primary); font-weight: 500; }
+
+.assets-box { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 8px 10px; }
+.assets-title { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--color-text-tertiary); margin-bottom: 6px; }
+.asset-item { font-size: 12px; color: var(--color-text-secondary); padding: 3px 0; display: flex; gap: 6px; }
+.asset-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--color-text-tertiary); flex-shrink: 0; margin-top: 5px; }
+
+.tag-screen { background: #E1F5EE; color: #085041; }
+.tag-motion { background: #EEEDFE; color: #3C3489; }
+.tag-hybrid { background: #FAEEDA; color: #633806; }
+.tag-anim { background: #FAECE7; color: #4A1B0C; }
+@media (prefers-color-scheme: dark) {
+  .tag-screen { background: #085041; color: #9FE1CB; }
+  .tag-motion { background: #3C3489; color: #CECBF6; }
+  .tag-hybrid { background: #633806; color: #FAC775; }
+  .tag-anim { background: #4A1B0C; color: #F5C4B3; }
+}
+
+.pill-01 { background: #EEEDFE; color: #3C3489; }
+.pill-02 { background: #E1F5EE; color: #085041; }
+.pill-03 { background: #FAEEDA; color: #633806; }
+.pill-04 { background: #FAECE7; color: #4A1B0C; }
+.pill-05 { background: #E6F1FB; color: #0C447C; }
+.pill-06 { background: #EAF3DE; color: #27500A; }
+@media (prefers-color-scheme: dark) {
+  .pill-01 { background: #3C3489; color: #CECBF6; }
+  .pill-02 { background: #085041; color: #9FE1CB; }
+  .pill-03 { background: #633806; color: #FAC775; }
+  .pill-04 { background: #4A1B0C; color: #F5C4B3; }
+  .pill-05 { background: #0C447C; color: #B5D4F4; }
+  .pill-06 { background: #27500A; color: #C0DD97; }
+}
+</style>
+
+<div class="wrap">
+<h2 class="sr-only">Brainstorm vidéos Zozio — 6 briefs vidéo détaillés basés sur les piliers narratifs de l'entreprise.</h2>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showPanel('v01')">01 Blind Spot</button>
+  <button class="nav-btn" onclick="showPanel('v02')">02 Continuous</button>
+  <button class="nav-btn" onclick="showPanel('v03')">03 Ground Truth</button>
+  <button class="nav-btn" onclick="showPanel('v04')">04 MRO-Native</button>
+  <button class="nav-btn" onclick="showPanel('v05')">05 Co-Pilot</button>
+  <button class="nav-btn" onclick="showPanel('v06')">06 TAT Wars</button>
+</div>
+
+<!-- 01 BLIND SPOT -->
+<div class="panel active" id="panel-v01">
+  <div class="video-header">
+    <span class="video-pill pill-01">01 — Blind Spot</span>
+    <div>
+      <div class="video-title">L'atelier invisible</div>
+      <div class="video-hook">"Pendant que les bureaux regardaient leurs dashboards, la pièce sur l'établi était introuvable dans le système."</div>
+    </div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-card"><div class="meta-label">Durée</div><div class="meta-val">30–45 sec</div></div>
+    <div class="meta-card"><div class="meta-label">Usage</div><div class="meta-val">Homepage hero</div></div>
+    <div class="meta-card"><div class="meta-label">Style</div><div class="meta-val">Contraste avant/après</div></div>
+  </div>
+
+  <div class="concept-list">
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#EEEDFE;color:#3C3489">A</div>
+        <div class="concept-name">Le split-screen bureau / atelier</div>
+        <span class="concept-tag tag-hybrid">hybrid</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt"><strong>Gauche :</strong> Écran ERP / Excel bien rangé, données propres, graphiques verts — filmé en screen recording</span></li>
+          <li><span class="step-num">2</span><span class="step-txt"><strong>Droite :</strong> Plan d'atelier animé avec des OF représentés comme des points — mais certains en gris, sans position connue</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">Un point gris clignote : "OF #4821 — localisation inconnue". Un technicien cherche visuellement</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Transition : les points gris deviennent colorés, localisés. Le plan s'illumine. Texte : <em>"Zozio. On a adressé l'angle mort."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Screen recording interface ROBIN (vue plan d'atelier avec capteurs)</div>
+          <div class="asset-item"><div class="asset-dot"></div>Animation After Effects / Jitter pour les points "OF" qui s'illuminent</div>
+          <div class="asset-item"><div class="asset-dot"></div>Typo kinétique pour le texte final</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#EEEDFE;color:#3C3489">B</div>
+        <div class="concept-name">Le zoom out de l'atelier</div>
+        <span class="concept-tag tag-motion">motion</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt">Caméra imaginaire en plafond : vue de dessus d'un atelier MRO stylisé (formes géométriques simples)</span></li>
+          <li><span class="step-num">2</span><span class="step-txt">Les pièces bougent, les techniciens se déplacent — mais tout est en gris, "opaque"</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">Un capteur "s'installe" — et progressivement, les pièces s'illuminent, les flux deviennent visibles</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Texte final : <em>"Votre atelier a besoin d'un cockpit. Pas d'un tableur."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Motion design 2D (Jitter, After Effects ou même Figma Motion)</div>
+          <div class="asset-item"><div class="asset-dot"></div>Style minimaliste — formes, pas illustrations réalistes</div>
+          <div class="asset-item"><div class="asset-dot"></div>0 screen ROBIN requis — 100% animation</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#EEEDFE;color:#3C3489">C</div>
+        <div class="concept-name">La métaphore du radar qui s'allume</div>
+        <span class="concept-tag tag-anim">animation</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt">Écran noir. Un signal radar balaye — mais il ne détecte rien. <em>"Votre atelier, avant Zozio."</em></span></li>
+          <li><span class="step-num">2</span><span class="step-txt">Le radar recommence — cette fois, des points apparaissent un à un : des OF, des pièces, des techniciens</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">Zoom sur un point : OF #4821 — moteur APU — Poste 3 — 2h restantes</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Texte : <em>"On ne pilote pas dans le brouillard."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Animation radar CSS / SVG — faisable en DIY avec du code</div>
+          <div class="asset-item"><div class="asset-dot"></div>Son optionnel : bip radar discret</div>
+          <div class="asset-item"><div class="asset-dot"></div>Très forte cohérence avec la métaphore cockpit</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 02 CONTINUOUS -->
+<div class="panel" id="panel-v02">
+  <div class="video-header">
+    <span class="video-pill pill-02">02 — Continuous</span>
+    <div>
+      <div class="video-title">Le plan qui ne s'arrête jamais</div>
+      <div class="video-hook">"Le plan du lundi est obsolète le mardi matin. Zozio replanifie en continu — parce que l'aléa est la condition normale du travail."</div>
+    </div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-card"><div class="meta-label">Durée</div><div class="meta-val">15–20 sec</div></div>
+    <div class="meta-card"><div class="meta-label">Usage</div><div class="meta-val">Page /produit/ordonnancement</div></div>
+    <div class="meta-card"><div class="meta-label">Style</div><div class="meta-val">GIF scroll-driven</div></div>
+  </div>
+
+  <div class="concept-list">
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#E1F5EE;color:#085041">A</div>
+        <div class="concept-name">L'aléa qui frappe — et le planning qui rebondit</div>
+        <span class="concept-tag tag-screen">screen ROBIN</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt"><strong>Plan initial :</strong> screen ROBIN avec Gantt ordonné — tout est vert, séquencé</span></li>
+          <li><span class="step-num">2</span><span class="step-txt"><strong>L'aléa :</strong> une alerte rouge apparaît — "Machine M3 en panne". Des OF se retrouvent sans ressource</span></li>
+          <li><span class="step-num">3</span><span class="step-txt"><strong>Le recalcul :</strong> animation du Gantt qui se réorganise automatiquement en quelques secondes</span></li>
+          <li><span class="step-num">4</span><span class="step-txt"><strong>Résultat :</strong> tout redevient vert. TAT maintenu. Texte : <em>"Replanification automatique. En secondes."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Screen recording ROBIN — vue Gantt + gestion aléas</div>
+          <div class="asset-item"><div class="asset-dot"></div>Simuler un scénario aléa → replanification en live</div>
+          <div class="asset-item"><div class="asset-dot"></div>Ralentir l'animation au montage pour rendre visible le recalcul</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#E1F5EE;color:#085041">B</div>
+        <div class="concept-name">La comparaison Excel figé vs ROBIN vivant</div>
+        <span class="concept-tag tag-hybrid">hybrid</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt"><strong>Gauche :</strong> une feuille Excel avec un planning — une cellule se met à jour manuellement, lentement</span></li>
+          <li><span class="step-num">2</span><span class="step-txt">Un aléa survient — dans Excel, rien ne bouge automatiquement. Des points d'interrogation apparaissent</span></li>
+          <li><span class="step-num">3</span><span class="step-txt"><strong>Droite :</strong> même aléa dans ROBIN — le Gantt se recalcule instantanément, les OF se repositionnent</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Texte : <em>"Les autres font du scheduling. Zozio fait du rescheduling."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Screen Excel simulé (pas besoin du vrai) + screen ROBIN</div>
+          <div class="asset-item"><div class="asset-dot"></div>Montage split-screen côte à côte</div>
+          <div class="asset-item"><div class="asset-dot"></div>Effet de pause/freeze sur la partie Excel</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#E1F5EE;color:#085041">C</div>
+        <div class="concept-name">La timeline qui avance toute seule</div>
+        <span class="concept-tag tag-motion">motion</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt">Animation : une timeline horizontale avec des blocs OF colorés qui avancent en temps réel</span></li>
+          <li><span class="step-num">2</span><span class="step-txt">Un bloc disparaît (aléa) — automatiquement les autres se réordonnent, se resserrent</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">La timeline continue de tourner — sans interruption, sans intervention humaine</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Texte en overlay : <em>"Continu. Automatique. Temps réel."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>100% motion design — aucun screen ROBIN requis</div>
+          <div class="asset-item"><div class="asset-dot"></div>Faisable en Jitter ou LottieFiles</div>
+          <div class="asset-item"><div class="asset-dot"></div>Bonne option si pas de screen ROBIN disponible</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 03 GROUND TRUTH -->
+<div class="panel" id="panel-v03">
+  <div class="video-header">
+    <span class="video-pill pill-03">03 — Ground Truth</span>
+    <div>
+      <div class="video-title">La pièce qui devient visible</div>
+      <div class="video-hook">"Tant que la pièce sur l'établi reste invisible dans le système, le planning est une fiction."</div>
+    </div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-card"><div class="meta-label">Durée</div><div class="meta-val">15–20 sec</div></div>
+    <div class="meta-card"><div class="meta-label">Usage</div><div class="meta-val">Page /produit/tracking</div></div>
+    <div class="meta-card"><div class="meta-label">Style</div><div class="meta-val">GIF scroll-driven</div></div>
+  </div>
+
+  <div class="concept-list">
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#FAEEDA;color:#633806">A</div>
+        <div class="concept-name">La pièce qui apparaît sur le plan d'atelier</div>
+        <span class="concept-tag tag-screen">screen ROBIN</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt"><strong>Plan d'atelier :</strong> vue 2D de l'atelier dans ROBIN — certaines zones grises, certains OF sans position</span></li>
+          <li><span class="step-num">2</span><span class="step-txt">Zoom sur un point qui clignote — un capteur IoT détecte une pièce</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">La pièce "apparaît" sur le plan avec ses infos : OF, opération en cours, temps restant estimé</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Le planning se met à jour automatiquement. Texte : <em>"La donnée physique au service du planning numérique."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Screen recording ROBIN — vue plan d'atelier avec capteurs IoT</div>
+          <div class="asset-item"><div class="asset-dot"></div>Simuler l'apparition d'une pièce géolocalisée</div>
+          <div class="asset-item"><div class="asset-dot"></div>Overlay animation pour le "ping" du capteur</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#FAEEDA;color:#633806">B</div>
+        <div class="concept-name">La pièce qui voyage dans l'atelier</div>
+        <span class="concept-tag tag-hybrid">hybrid</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt">Vue de dessus animée : une pièce (point coloré) se déplace de poste en poste dans l'atelier</span></li>
+          <li><span class="step-num">2</span><span class="step-txt">Sa traçabilité s'affiche en temps réel : "Poste Démontage → Inspection → Réparation"</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">Son ETA se recalcule automatiquement à chaque étape franchie</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Texte : <em>"Chaque pièce a une adresse. Chaque OF a une heure d'arrivée."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Animation 2D plan d'atelier (Figma + export GIF ou After Effects)</div>
+          <div class="asset-item"><div class="asset-dot"></div>Données fictives mais réalistes (OF numérotés, postes nommés)</div>
+          <div class="asset-item"><div class="asset-dot"></div>Option : superposer sur une vraie photo de votre atelier</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#FAEEDA;color:#633806">C</div>
+        <div class="concept-name">Le capteur qui "parle" au planning</div>
+        <span class="concept-tag tag-anim">animation</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt">Animation : un capteur IoT stylisé émet un signal (onde circulaire)</span></li>
+          <li><span class="step-num">2</span><span class="step-txt">Le signal "remonte" vers une interface Gantt — les données s'actualisent en live</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">Flèche bidirectionnelle entre le physique (atelier) et le numérique (planning)</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Texte : <em>"Zozio connecte le WIP physique au planning numérique."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>100% motion — faisable avec CSS animations ou Lottie</div>
+          <div class="asset-item"><div class="asset-dot"></div>Icônes capteur + interface Gantt simplifiée</div>
+          <div class="asset-item"><div class="asset-dot"></div>Très adapté au format GIF scroll-driven sur la page produit</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 04 MRO-NATIVE -->
+<div class="panel" id="panel-v04">
+  <div class="video-header">
+    <span class="video-pill pill-04">04 — MRO-Native</span>
+    <div>
+      <div class="video-title">Conçu pour le MRO — pas adapté</div>
+      <div class="video-hook">"Un outil généraliste adapté au MRO fait toujours des compromis. On a été conçus pour ça, pas adaptés après coup."</div>
+    </div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-card"><div class="meta-label">Durée</div><div class="meta-val">20–30 sec</div></div>
+    <div class="meta-card"><div class="meta-label">Usage</div><div class="meta-val">Page /solutions/mro</div></div>
+    <div class="meta-card"><div class="meta-label">Style</div><div class="meta-val">Contraste / storytelling</div></div>
+  </div>
+
+  <div class="concept-list">
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#FAECE7;color:#4A1B0C">A</div>
+        <div class="concept-name">L'outil généraliste qui ne comprend pas le MRO</div>
+        <span class="concept-tag tag-motion">motion</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt">Animation : un ERP généraliste face à une gamme MRO complexe — il affiche "ERROR" ou "non supporté"</span></li>
+          <li><span class="step-num">2</span><span class="step-txt">Les cas spécifiques MRO s'accumulent : "variabilité gamme", "statut intermédiaire", "TAT sous pression"</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">Chaque fois : case cochée en rouge dans l'ERP généraliste. En vert dans ROBIN</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Texte : <em>"MRO-native. Pas MRO-adapté."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Motion design checklist animée — faisable en After Effects ou Keynote</div>
+          <div class="asset-item"><div class="asset-dot"></div>Icône ERP générique (croix rouge) vs icône ROBIN (check vert)</div>
+          <div class="asset-item"><div class="asset-dot"></div>Vocabulaire MRO à afficher : TAT, gamme, OF, statut intermédiaire</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#FAECE7;color:#4A1B0C">B</div>
+        <div class="concept-name">La variabilité MRO en 10 secondes</div>
+        <span class="concept-tag tag-anim">animation</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt">Un moteur APU entre dans l'atelier : gamme inconnue à l'entrée, état non défini</span></li>
+          <li><span class="step-num">2</span><span class="step-txt">Les découvertes s'accumulent : "roulement à remplacer", "crack détecté", "+3h d'ops". La gamme se construit en temps réel</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">ROBIN intègre ces nouvelles infos et recalcule immédiatement le TAT et le séquencement</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Texte : <em>"Conçu pour l'imprévu. Pas pour le manuel."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Screen ROBIN — vue gamme dynamique qui s'enrichit</div>
+          <div class="asset-item"><div class="asset-dot"></div>Animation de découverte progressive (éléments qui apparaissent)</div>
+          <div class="asset-item"><div class="asset-dot"></div>Données fictives réalistes : temps ops, type de défaut</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 05 CO-PILOT -->
+<div class="panel" id="panel-v05">
+  <div class="video-header">
+    <span class="video-pill pill-05">05 — Co-Pilot</span>
+    <div>
+      <div class="video-title">L'intention plutôt que la programmation</div>
+      <div class="video-hook">"Après le tableur, après l'APS complexe réservé aux intégrateurs : dire ce qu'on cherche plutôt que programmer ce qu'on veut voir."</div>
+    </div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-card"><div class="meta-label">Durée</div><div class="meta-val">20–30 sec</div></div>
+    <div class="meta-card"><div class="meta-label">Usage</div><div class="meta-val">Homepage + page produit hub</div></div>
+    <div class="meta-card"><div class="meta-label">Style</div><div class="meta-val">Demo produit fluide</div></div>
+  </div>
+
+  <div class="concept-list">
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#E6F1FB;color:#0C447C">A</div>
+        <div class="concept-name">L'assistant qui anticipe</div>
+        <span class="concept-tag tag-screen">screen ROBIN</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt">Interface ROBIN — un responsable planning tape une question en langage naturel : "Quel OF est en retard ?"</span></li>
+          <li><span class="step-num">2</span><span class="step-txt">ROBIN répond instantanément avec une liste filtrée, les priorités et une suggestion d'action</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">Le responsable clique sur "Appliquer la suggestion" — le planning se réorganise</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Texte : <em>"Votre copilote de production. Pas votre prochain ERP."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Screen recording ROBIN — fonctionnalité advisory / suggestions IA</div>
+          <div class="asset-item"><div class="asset-dot"></div>Cursor animé pour montrer les interactions</div>
+          <div class="asset-item"><div class="asset-dot"></div>Données de démo propres et représentatives</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#E6F1FB;color:#0C447C">B</div>
+        <div class="concept-name">L'évolution des outils de planning</div>
+        <span class="concept-tag tag-motion">motion</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt">Ligne du temps animée : Excel (2000s) → APS complexe (2010s) → ROBIN (aujourd'hui)</span></li>
+          <li><span class="step-num">2</span><span class="step-txt">Chaque étape : une icône et un mot-clé. Excel = "Saisie". APS = "Configuration". ROBIN = "Intention"</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">Zoom sur ROBIN : interface simple, suggestion IA visible, zéro configuration complexe</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Texte : <em>"L'étape suivante, c'est l'intention."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Motion design timeline — Keynote ou After Effects</div>
+          <div class="asset-item"><div class="asset-dot"></div">Icônes simples : tableur, engrenage, cerveau / IA</div>
+          <div class="asset-item"><div class="asset-dot"></div>Optionnel : screen ROBIN pour la dernière étape</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 06 TAT WARS -->
+<div class="panel" id="panel-v06">
+  <div class="video-header">
+    <span class="video-pill pill-06">06 — TAT Wars</span>
+    <div>
+      <div class="video-title">Le TAT comme arme concurrentielle</div>
+      <div class="video-hook">"Les compagnies aériennes négocient des SLA de plus en plus serrés. Les ateliers qui ne digitalisent pas leur planning perdent des contrats."</div>
+    </div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-card"><div class="meta-label">Durée</div><div class="meta-val">30–45 sec</div></div>
+    <div class="meta-card"><div class="meta-label">Usage</div><div class="meta-val">Page /solutions/mro + homepage</div></div>
+    <div class="meta-card"><div class="meta-label">Style</div><div class="meta-val">Impact business</div></div>
+  </div>
+
+  <div class="concept-list">
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#EAF3DE;color:#27500A">A</div>
+        <div class="concept-name">Le compte à rebours TAT</div>
+        <span class="concept-tag tag-motion">motion</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt">Un compteur démarre : "TAT contractuel : 21 jours". Le chrono commence à descendre</span></li>
+          <li><span class="step-num">2</span><span class="step-txt">Sans ROBIN : les aléas s'accumulent, le compteur accélère vers zéro — et le dépasse. "Pénalité SLA"</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">Avec ROBIN : même aléas, mais replanification automatique — le compteur reste dans les temps</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Texte : <em>"Le TAT est une promesse. Zozio vous aide à la tenir."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Animation compteur CSS / JS — faisable en DIY</div>
+          <div class="asset-item"><div class="asset-dot"></div>Deux colonnes : sans ROBIN (rouge) / avec ROBIN (vert)</div>
+          <div class="asset-item"><div class="asset-dot"></div>Fort impact émotionnel — idéal pour la homepage</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#EAF3DE;color:#27500A">B</div>
+        <div class="concept-name">L'avion qui attend — et le contrat qui part</div>
+        <span class="concept-tag tag-anim">animation</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt">Un avion stylisé cloué au sol. Un compteur de jours monte. Une compagnie aérienne appelle</span></li>
+          <li><span class="step-num">2</span><span class="step-txt">Cut : dans l'atelier MRO, le responsable cherche le moteur dans Excel — introuvable</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">Cut : même situation avec ROBIN — le moteur est localisé, le TAT recalculé, l'équipe notifiée</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">L'avion décolle. Texte : <em>"Chaque heure gagnée sur le TAT, c'est un avion qui vole."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Animation avion simple (SVG ou Lottie) — pas de vrai avion filmé</div>
+          <div class="asset-item"><div class="asset-dot"></div>Screen ROBIN pour la partie "avec Zozio"</div>
+          <div class="asset-item"><div class="asset-dot"></div>Très cohérent avec la métaphore cockpit/aviation</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept" onclick="toggleConcept(this)">
+      <div class="concept-head">
+        <div class="concept-num" style="background:#EAF3DE;color:#27500A">C</div>
+        <div class="concept-name">Les chiffres qui parlent</div>
+        <span class="concept-tag tag-screen">screen ROBIN</span>
+      </div>
+      <div class="concept-body">
+        <ul class="step-list">
+          <li><span class="step-num">1</span><span class="step-txt">Dashboard ROBIN en premier plan : taux de service, TAT moyen, OF en retard = 0</span></li>
+          <li><span class="step-num">2</span><span class="step-txt">Les chiffres s'animent : TAT passe de 24j à 18j. Taux de service de 82% à 97%</span></li>
+          <li><span class="step-num">3</span><span class="step-txt">Citation client en overlay : "Depuis ROBIN, on tient nos engagements." — Responsable planning, atelier MRO</span></li>
+          <li><span class="step-num">4</span><span class="step-txt">Texte : <em>"Des résultats mesurables. Pas des promesses."</em></span></li>
+        </ul>
+        <div class="assets-box">
+          <div class="assets-title">Assets nécessaires</div>
+          <div class="asset-item"><div class="asset-dot"></div>Screen ROBIN — vue dashboard KPIs clients</div>
+          <div class="asset-item"><div class="asset-dot"></div>Chiffres réels clients si disponibles (anonymisés si besoin)</div>
+          <div class="asset-item"><div class="asset-dot"></div>Animation counter-up sur les métriques clés</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+function toggleConcept(el) {
+  const wasOpen = el.classList.contains('open');
+  document.querySelectorAll('.concept.open').forEach(c => c.classList.remove('open'));
+  if (!wasOpen) el.classList.add('open');
+}
+</script>

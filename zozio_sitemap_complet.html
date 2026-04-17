@@ -1,0 +1,495 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.wrap { padding: 1rem 0 2rem; font-family: var(--font-sans); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+.filter-bar { display: flex; gap: 6px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.filter-btn { padding: 5px 12px; font-size: 12px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); color: var(--color-text-secondary); cursor: pointer; background: transparent; transition: all .15s; }
+.filter-btn.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: transparent; }
+.filter-btn:hover:not(.active) { background: var(--color-background-secondary); }
+
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.5rem; }
+.stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; text-align: center; }
+.stat-num { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.stat-label { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; text-transform: uppercase; letter-spacing: .05em; }
+
+.section { margin-bottom: 20px; }
+.section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.section-color { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.section-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.section-count { font-size: 11px; color: var(--color-text-tertiary); margin-left: auto; }
+
+.page-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: var(--border-radius-md); margin-bottom: 3px; cursor: pointer; transition: background .1s; border: 0.5px solid transparent; }
+.page-row:hover { background: var(--color-background-secondary); }
+.page-row.selected { background: var(--color-background-secondary); border-color: var(--color-border-secondary); }
+.page-row.hidden { display: none; }
+
+.page-indent { width: 16px; flex-shrink: 0; display: flex; align-items: flex-start; padding-top: 3px; }
+.page-indent .indent-line { width: 1px; height: 16px; background: var(--color-border-secondary); margin: 0 auto; }
+
+.page-main { flex: 1; min-width: 0; }
+.page-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.page-url { font-size: 11px; font-family: var(--font-mono); color: var(--color-text-tertiary); margin-top: 2px; }
+.page-desc { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.5; display: none; }
+.page-row.selected .page-desc { display: block; }
+
+.badge { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 8px; font-weight: 500; white-space: nowrap; }
+.badge-aida-a { background: #EEEDFE; color: #3C3489; }
+.badge-aida-i { background: #E1F5EE; color: #085041; }
+.badge-aida-d { background: #FAEEDA; color: #633806; }
+.badge-aida-ac { background: #FAECE7; color: #4A1B0C; }
+.badge-cms { background: var(--color-background-info); color: var(--color-text-info); }
+.badge-seo { background: var(--color-background-success); color: var(--color-text-success); }
+.badge-new { background: var(--color-background-warning); color: var(--color-text-warning); }
+@media (prefers-color-scheme: dark) {
+  .badge-aida-a { background: #3C3489; color: #CECBF6; }
+  .badge-aida-i { background: #085041; color: #9FE1CB; }
+  .badge-aida-d { background: #633806; color: #FAC775; }
+  .badge-aida-ac { background: #4A1B0C; color: #F5C4B3; }
+}
+
+.prio { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.p-high { background: #D85A30; }
+.p-med { background: #BA7517; }
+.p-low { background: #888780; }
+
+.detail-panel { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 14px 16px; margin-bottom: 16px; }
+.detail-panel h3 { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.detail-panel .du { font-size: 11px; font-family: var(--font-mono); color: var(--color-text-tertiary); margin-bottom: 8px; }
+.detail-panel p { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 6px; }
+.detail-panel .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+</style>
+
+<div class="wrap">
+<h2 class="sr-only">Architecture complète des pages du site Zozio — 32 pages organisées par section AIDA avec URL, priorité et description de chaque page.</h2>
+
+<div class="stats-row">
+  <div class="stat"><div class="stat-num" id="total-count">32</div><div class="stat-label">pages totales</div></div>
+  <div class="stat"><div class="stat-num">7</div><div class="stat-label">sections</div></div>
+  <div class="stat"><div class="stat-num">14</div><div class="stat-label">pages nouvelles</div></div>
+  <div class="stat"><div class="stat-num">6</div><div class="stat-label">pages CMS</div></div>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filterPages('all', this)">Toutes les pages</button>
+  <button class="filter-btn" onclick="filterPages('high', this)">Priorité haute</button>
+  <button class="filter-btn" onclick="filterPages('aida-a', this)">Attention</button>
+  <button class="filter-btn" onclick="filterPages('aida-i', this)">Intérêt</button>
+  <button class="filter-btn" onclick="filterPages('aida-d', this)">Désir</button>
+  <button class="filter-btn" onclick="filterPages('aida-ac', this)">Action</button>
+  <button class="filter-btn" onclick="filterPages('cms', this)">Pages CMS</button>
+</div>
+
+<div id="pages-container">
+
+<div class="section">
+  <div class="section-head">
+    <div class="section-color" style="background:#7F77DD"></div>
+    <div class="section-title">Core — Conversion principale</div>
+    <div class="section-count">2 pages</div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-a" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Homepage <span class="badge badge-aida-a">Attention</span> <span class="badge badge-new">V1</span></div>
+      <div class="page-url">/</div>
+      <div class="page-desc">La page centrale du site. Structure AIDA en miniature : headline cockpit + vidéo hero → vision Zozio → 3 piliers produit avec GIF scroll-driven → filtre MRO / Job shop → logos clients + chiffres ROI → double CTA (voir clients / demander démo). Le tout avec la headline retenue : "Votre atelier a besoin d'un cockpit. Pas d'un tableur."</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-ac" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Demande de démo <span class="badge badge-aida-ac">Action</span> <span class="badge badge-new">nouveau</span></div>
+      <div class="page-url">/demo</div>
+      <div class="page-desc">Page de conversion principale. Formulaire court : 5 champs maximum (prénom, email pro, société, secteur MRO/Job shop, message optionnel). Intégration HubSpot. Confirmation immédiate avec étapes suivantes claires. CTA présent dans la nav sur toutes les pages.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div class="section-color" style="background:#7F77DD"></div>
+    <div class="section-title">Solutions — par marché (Attention)</div>
+    <div class="section-count">3 pages</div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-a" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Hub solutions <span class="badge badge-aida-a">Attention</span> <span class="badge badge-new">nouveau</span></div>
+      <div class="page-url">/solutions</div>
+      <div class="page-desc">Page d'entrée qui oriente le visiteur vers son marché. Deux chemins clairs : MRO aéronautique ou Job shop. Problème commun posé dès le premier écran, puis bifurcation. Évite de mélanger les messages des deux segments.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-a seo" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">MRO aéronautique <span class="badge badge-aida-a">Attention</span> <span class="badge badge-seo">SEO</span></div>
+      <div class="page-url">/solutions/mro</div>
+      <div class="page-desc">Page verticale complète dédiée au MRO aéro. Vocabulaire métier : TAT, WIP, OF, aléas, taux de service. Structure : problèmes spécifiques MRO (TAT glissant, Excel périmé, pièces perdues) → comment Zozio y répond → résultats clients MRO. Cible SEO : "logiciel ordonnancement MRO", "APS MRO aéronautique".</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-a seo" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">Job shop aéronautique <span class="badge badge-aida-a">Attention</span> <span class="badge badge-seo">SEO</span></div>
+      <div class="page-url">/solutions/job-shop</div>
+      <div class="page-desc">Page verticale dédiée au job shop. Vocabulaire adapté : variabilité des gammes, flux non linéaire, grande diversité des OF. Mêmes 3 différenciants Zozio mais reformulés pour ce contexte. Cible SEO : "logiciel ordonnancement job shop", "APS atelier à l'unité".</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div class="section-color" style="background:#1D9E75"></div>
+    <div class="section-title">Produit — features (Intérêt)</div>
+    <div class="section-count">6 pages</div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-i" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Hub produit <span class="badge badge-aida-i">Intérêt</span> <span class="badge badge-new">nouveau</span></div>
+      <div class="page-url">/produit</div>
+      <div class="page-desc">Vue d'ensemble du produit ROBIN en 3 piliers visuels : ordonnancement IA / WIP tracking / synchronisation équipes. Chaque pilier est un bloc cliquable qui renvoie vers sa page dédiée. Positionne clairement l'architecture unique Zozio : données physiques → scheduling dynamique → orchestration.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-i" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">Ordonnancement IA <span class="badge badge-aida-i">Intérêt</span></div>
+      <div class="page-url">/produit/ordonnancement</div>
+      <div class="page-desc">Page feature principale. GIF scroll-driven montrant la replanification en temps réel quand un aléa survient. Explique le moteur de dynamic scheduling : séquençage auto, gestion charge/capacité, recalcul en secondes. Formule clé : "Les autres font du scheduling. Zozio fait du rescheduling."</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-i" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">WIP tracking & IoT <span class="badge badge-aida-i">Intérêt</span></div>
+      <div class="page-url">/produit/tracking</div>
+      <div class="page-desc">Différenciant le plus fort et le plus unique. GIF scroll-driven montrant la géolocalisation des pièces sur plan d'atelier. Explique les capteurs IoT, la collecte automatique, la fiabilité de la donnée physique vs saisie manuelle. Formule clé : "La donnée ne ment pas quand c'est un capteur qui la collecte."</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="med aida-i" onclick="toggleRow(this)">
+    <div class="prio p-med"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">Gestion des aléas <span class="badge badge-aida-i">Intérêt</span></div>
+      <div class="page-url">/produit/aleas</div>
+      <div class="page-desc">La turbulence comme analogie centrale. Panne machine, absence technicien, retard pièce : Zozio recalcule, le responsable décide. Montre la différence entre "subir un aléa" et "piloter malgré un aléa". GIF : planning qui se réorganise automatiquement en temps réel.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="med aida-i" onclick="toggleRow(this)">
+    <div class="prio p-med"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">Synchronisation équipes <span class="badge badge-aida-i">Intérêt</span></div>
+      <div class="page-url">/produit/synchronisation</div>
+      <div class="page-desc">Comment Zozio aligne planning, terrain et management en temps réel. Plus de réunions de coordination où personne n'a la même information. L'assistant orchestre, priorise, alerte. Cible le profil DG autant que le responsable planning.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-i new" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">Intégrations ERP <span class="badge badge-aida-i">Intérêt</span> <span class="badge badge-new">nouveau</span></div>
+      <div class="page-url">/produit/integrations</div>
+      <div class="page-desc">Page critique pour lever le frein N°1 : "ça s'intègre avec notre SAP / Sage / ERP ?". Liste les connecteurs disponibles, explique la logique de connexion (Zozio se connecte à l'ERP existant, ne le remplace pas), rassure sur la mise en œuvre. Répond à l'objection DSI avant qu'elle soit formulée.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div class="section-color" style="background:#BA7517"></div>
+    <div class="section-title">Clients & preuves — (Désir)</div>
+    <div class="section-count">5 pages</div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-d new" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Hub clients <span class="badge badge-aida-d">Désir</span> <span class="badge badge-new">nouveau</span></div>
+      <div class="page-url">/clients</div>
+      <div class="page-desc">Section preuve sociale centrale. Logos clients, chiffres ROI agrégés (TAT réduit, taux de service), citations courtes de responsables planning. La section qui crédibilise Zozio face aux grands éditeurs. Liens vers les études de cas complètes.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-d cms new" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">Étude de cas — template CMS <span class="badge badge-aida-d">Désir</span> <span class="badge badge-cms">CMS</span> <span class="badge badge-new">nouveau</span></div>
+      <div class="page-url">/clients/[slug]</div>
+      <div class="page-desc">Template réutilisable pour chaque client. Structure fixe : contexte atelier → problème avant Zozio → solution déployée → résultats chiffrés (TAT, taux de service, délai de mise en œuvre). Fokker-Simac en priorité. Chaque nouvelle étude = nouvelle entrée CMS, pas une nouvelle page à designer.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-d seo new" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Comparatif vs Preactor <span class="badge badge-aida-d">Désir</span> <span class="badge badge-seo">SEO</span> <span class="badge badge-new">nouveau</span></div>
+      <div class="page-url">/compare/preactor</div>
+      <div class="page-desc">Page comparatif honnête. Positionne Zozio sur la spécialisation MRO aéro, le time-to-value et les données physiques vs Preactor généraliste. Tableau côte à côte. Cible SEO forte : "alternative Preactor MRO", "Preactor vs Zozio". Arme commerciale pour les prospects en évaluation.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-d seo new" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Comparatif vs Excel <span class="badge badge-aida-d">Désir</span> <span class="badge badge-seo">SEO</span> <span class="badge badge-new">nouveau</span></div>
+      <div class="page-url">/compare/excel</div>
+      <div class="page-desc">Page SEO à très forte intention. "Alternatives à Excel pour l'ordonnancement MRO" est une requête tapée par des prospects en souffrance active. Montre concrètement les limites de l'Excel (périmé, pas temps réel, pas de replanification auto) vs Zozio. Ton : empathique, pas condescendant.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="med aida-d seo new" onclick="toggleRow(this)">
+    <div class="prio p-med"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Comparatif vs Oplit <span class="badge badge-aida-d">Désir</span> <span class="badge badge-seo">SEO</span> <span class="badge badge-new">nouveau</span></div>
+      <div class="page-url">/compare/oplit</div>
+      <div class="page-desc">Comparatif vs concurrent direct français. Zozio se différencie sur la spécialisation MRO aéro et la géolocalisation WIP physique (Oplit n'a pas de capteurs IoT). Utile pour les prospects qui évaluent plusieurs APS français.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div class="section-color" style="background:#D85A30"></div>
+    <div class="section-title">Conversion & qualification (Action)</div>
+    <div class="section-count">2 pages</div>
+  </div>
+
+  <div class="page-row" data-tags="high aida-ac new" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Pricing <span class="badge badge-aida-ac">Action</span> <span class="badge badge-new">nouveau</span></div>
+      <div class="page-url">/pricing</div>
+      <div class="page-desc">Même sans tarif affiché, cette page est indispensable. Elle structure les modèles (par module, par atelier, SaaS vs on-premise), qualifie l'intention du visiteur, et renvoie systématiquement vers la démo. Rassure sur la flexibilité commerciale. Réduit les frictions "combien ça coûte ?" dans le cycle de vente.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="med aida-ac" onclick="toggleRow(this)">
+    <div class="prio p-med"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Services & accompagnement <span class="badge badge-aida-ac">Action</span></div>
+      <div class="page-url">/services</div>
+      <div class="page-desc">Répond à l'objection "et pour l'implémentation ?". Décrit le processus d'onboarding, les services professionnels Zozio, les délais de mise en œuvre. Met en avant le time-to-value rapide vs les APS lourds (Preactor, Opcenter). Rassure le DG sur le ROI à court terme.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div class="section-color" style="background:#5F5E5A"></div>
+    <div class="section-title">Ressources & SEO</div>
+    <div class="section-count">7 pages</div>
+  </div>
+
+  <div class="page-row" data-tags="med cms seo" onclick="toggleRow(this)">
+    <div class="prio p-med"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Hub ressources <span class="badge badge-cms">CMS</span></div>
+      <div class="page-url">/ressources</div>
+      <div class="page-desc">Page d'accueil de la section ressources. Agrège blog, guides, vidéos et agenda. Pour les visiteurs en phase de recherche longue qui ne sont pas encore prêts pour une démo — les garder dans l'écosystème Zozio via la capture email.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="high cms seo" onclick="toggleRow(this)">
+    <div class="prio p-high"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">Blog <span class="badge badge-cms">CMS</span> <span class="badge badge-seo">SEO</span></div>
+      <div class="page-url">/blog</div>
+      <div class="page-desc">Principal canal SEO long terme. Articles ciblés sur les requêtes MRO : "réduire TAT aéronautique", "ordonnancement MRO Excel", "dynamic scheduling APS". Chaque article = entrée CMS avec template, catégorie, date, auteur. Objectif : 2 articles/mois minimum au lancement.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="med cms seo" onclick="toggleRow(this)">
+    <div class="prio p-med"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">Article de blog — template <span class="badge badge-cms">CMS</span></div>
+      <div class="page-url">/blog/[slug]</div>
+      <div class="page-desc">Template CMS unique pour tous les articles. Inclut : titre H1 optimisé SEO, chapeau, corps structuré, encadré "À retenir", CTA contextuel en bas (vers démo ou guide téléchargeable), articles liés. Breadcrumb pour le maillage interne.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="med cms new" onclick="toggleRow(this)">
+    <div class="prio p-med"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">Guides & livres blancs <span class="badge badge-cms">CMS</span> <span class="badge badge-new">nouveau</span></div>
+      <div class="page-url">/ressources/guides</div>
+      <div class="page-desc">Lead magnets pour les visiteurs pas encore prêts pour une démo. Deux guides prioritaires : "Guide ROI : combien coûte un TAT trop long ?" et "Template business case APS pour MRO". Formulaire email en échange du téléchargement → alimentation du CRM HubSpot.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="low" onclick="toggleRow(this)">
+    <div class="prio p-low"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">Vidéos</div>
+      <div class="page-url">/ressources/videos</div>
+      <div class="page-desc">Bibliothèque vidéo : démos produit, webinars, témoignages clients filmés. Migration depuis l'ancienne vidéothèque zozio.tech. Template CMS avec embed vidéo + description + tags.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="low" onclick="toggleRow(this)">
+    <div class="prio p-low"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">Agenda</div>
+      <div class="page-url">/ressources/agenda</div>
+      <div class="page-desc">Événements à venir : salons MRO (MRO Europe, MROE Americas), webinars Zozio, conférences industrie. Template CMS avec date, lieu, type d'événement, CTA d'inscription.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="low" onclick="toggleRow(this)">
+    <div class="prio p-low"></div>
+    <div class="page-indent"><div class="indent-line"></div></div>
+    <div class="page-main">
+      <div class="page-name">Partenaires</div>
+      <div class="page-url">/partenaires</div>
+      <div class="page-desc">Présentation de l'écosystème partenaires Zozio : intégrateurs, revendeurs, partenaires technologiques. Formulaire de contact partenaire distinct du formulaire démo.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div class="section-color" style="background:#888780"></div>
+    <div class="section-title">Entreprise & légal</div>
+    <div class="section-count">7 pages</div>
+  </div>
+
+  <div class="page-row" data-tags="med" onclick="toggleRow(this)">
+    <div class="prio p-med"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">À propos — L'entreprise</div>
+      <div class="page-url">/a-propos</div>
+      <div class="page-desc">Histoire de Zozio, mission, valeurs, équipe fondatrice. Renforce la crédibilité face aux grands éditeurs. Inclut la vision "cockpit MRO" reformulée en histoire d'entreprise. Bureau Paris + bureau USA à mentionner.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="med new" onclick="toggleRow(this)">
+    <div class="prio p-med"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Presse <span class="badge badge-new">refonte</span></div>
+      <div class="page-url">/presse</div>
+      <div class="page-desc">Revue de presse, communiqués, logos téléchargeables pour les journalistes. Mention de l'article Fokker-Simac / jumeau numérique. Contact presse dédié.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="med" onclick="toggleRow(this)">
+    <div class="prio p-med"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Carrières</div>
+      <div class="page-url">/carrieres</div>
+      <div class="page-desc">Offres d'emploi actives + culture Zozio. Attirer des profils tech et commerciaux dans la dynamique de pivot MRO. Formulaire de candidature spontanée.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="med new" onclick="toggleRow(this)">
+    <div class="prio p-med"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Hub MRO aéro — page SEO <span class="badge badge-seo">SEO</span> <span class="badge badge-new">nouveau</span></div>
+      <div class="page-url">/mro-aeronautique</div>
+      <div class="page-desc">Page pilier SEO dédiée au marché MRO. Contenu éducatif long-form : qu'est-ce que le MRO, enjeux du TAT, réglementation EASA/FAA, tendances du marché. Positionnement Zozio comme expert du domaine. Alimente le maillage interne vers toutes les pages solutions et produit.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="low" onclick="toggleRow(this)">
+    <div class="prio p-low"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Mentions légales</div>
+      <div class="page-url">/mentions-legales</div>
+      <div class="page-desc">Mentions légales obligatoires. Éditeur, hébergeur, directeur de publication.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="low" onclick="toggleRow(this)">
+    <div class="prio p-low"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Politique de confidentialité</div>
+      <div class="page-url">/confidentialite</div>
+      <div class="page-desc">RGPD : collecte de données, cookies, droits des utilisateurs. Indispensable pour le formulaire démo et les lead magnets.</div>
+    </div>
+  </div>
+
+  <div class="page-row" data-tags="low" onclick="toggleRow(this)">
+    <div class="prio p-low"></div>
+    <div class="page-indent"></div>
+    <div class="page-main">
+      <div class="page-name">Page 404</div>
+      <div class="page-url">/404</div>
+      <div class="page-desc">Page d'erreur aux couleurs Zozio. Humour cockpit possible : "Vous avez dévié de votre trajectoire." CTA de retour vers homepage ou démo. Ne pas laisser les visiteurs errants sans sortie.</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:0.5px solid var(--color-border-tertiary)">
+  <span style="font-size:12px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:4px"><span class="prio p-high" style="display:inline-block"></span> Priorité haute — V1 obligatoire</span>
+  <span style="font-size:12px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:4px"><span class="prio p-med" style="display:inline-block"></span> Priorité moyenne — V1 si possible</span>
+  <span style="font-size:12px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:4px"><span class="prio p-low" style="display:inline-block"></span> Priorité basse — V2</span>
+</div>
+
+</div>
+
+<script>
+function toggleRow(row) {
+  const wasSelected = row.classList.contains('selected');
+  document.querySelectorAll('.page-row.selected').forEach(r => r.classList.remove('selected'));
+  if (!wasSelected) row.classList.add('selected');
+}
+
+function filterPages(tag, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const rows = document.querySelectorAll('.page-row');
+  let visible = 0;
+  rows.forEach(row => {
+    const tags = (row.dataset.tags || '').split(' ');
+    if (tag === 'all' || tags.includes(tag)) {
+      row.classList.remove('hidden');
+      visible++;
+    } else {
+      row.classList.add('hidden');
+    }
+  });
+  document.getElementById('total-count').textContent = tag === 'all' ? '32' : visible;
+}
+</script>
